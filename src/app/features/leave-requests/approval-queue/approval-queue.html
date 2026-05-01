@@ -1,0 +1,99 @@
+<div class="page-header">
+  <h1>Approval Queue</h1>
+</div>
+
+@if (auth.isHrAdmin()) {
+  <mat-card class="filters-card">
+    <div class="filters-row">
+      <mat-form-field>
+        <mat-label>Employee</mat-label>
+        <mat-select
+          [value]="selectedEmployeeId()"
+          (selectionChange)="selectedEmployeeId.set($event.value)"
+        >
+          <mat-option value="all">All Employees</mat-option>
+          @for (emp of employees(); track emp.id) {
+            <mat-option [value]="emp.id">{{ emp.firstName }} {{ emp.lastName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Department</mat-label>
+        <mat-select
+          [value]="selectedDepartmentId()"
+          (selectionChange)="selectedDepartmentId.set($event.value)"
+        >
+          <mat-option value="all">All Departments</mat-option>
+          @for (dept of departments(); track dept.id) {
+            <mat-option [value]="dept.id">{{ dept.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </mat-card>
+}
+
+@if (loading()) {
+  <div class="loading-container">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+} @else if (filteredRequests().length === 0) {
+  <mat-card class="empty-state">
+    <mat-icon>check_circle_outline</mat-icon>
+    <h3>No pending requests</h3>
+    <p>There are no leave requests awaiting your approval.</p>
+  </mat-card>
+} @else {
+  <mat-card>
+    <table mat-table [dataSource]="filteredRequests()">
+      <ng-container matColumnDef="employee">
+        <th mat-header-cell *matHeaderCellDef>Employee</th>
+        <td mat-cell *matCellDef="let req">{{ getEmployeeName(req.employeeId) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="leaveType">
+        <th mat-header-cell *matHeaderCellDef>Leave Type</th>
+        <td mat-cell *matCellDef="let req">{{ getLeaveTypeName(req.leaveTypeId) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="from">
+        <th mat-header-cell *matHeaderCellDef>From</th>
+        <td mat-cell *matCellDef="let req">{{ req.fromDate }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="to">
+        <th mat-header-cell *matHeaderCellDef>To</th>
+        <td mat-cell *matCellDef="let req">{{ req.toDate }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="workingDays">
+        <th mat-header-cell *matHeaderCellDef>Days</th>
+        <td mat-cell *matCellDef="let req">{{ req.workingDays }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="reason">
+        <th mat-header-cell *matHeaderCellDef>Reason</th>
+        <td mat-cell *matCellDef="let req" class="reason-cell">{{ req.reason }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let req">
+          <button mat-icon-button color="primary" (click)="approve(req)" matTooltip="Approve">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="reject(req)" matTooltip="Reject">
+            <mat-icon>cancel</mat-icon>
+          </button>
+          <a mat-icon-button [routerLink]="['/leave-requests', req.id]" matTooltip="View Details">
+            <mat-icon>visibility</mat-icon>
+          </a>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </mat-card>
+}

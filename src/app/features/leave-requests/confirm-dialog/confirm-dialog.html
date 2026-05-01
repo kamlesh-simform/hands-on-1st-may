@@ -1,0 +1,28 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<mat-dialog-content>
+  <p>{{ data.message }}</p>
+  @if (data.showComments) {
+    <mat-form-field class="full-width">
+      <mat-label>Comments</mat-label>
+      <textarea
+        matInput
+        [(ngModel)]="comments"
+        rows="3"
+        [placeholder]="data.requireComments ? 'Comments are required' : 'Optional comments'"
+      ></textarea>
+    </mat-form-field>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Cancel</button>
+  <button
+    mat-raised-button
+    [color]="data.confirmColor ?? 'primary'"
+    [disabled]="isConfirmDisabled"
+    (click)="onConfirm()"
+  >
+    {{ data.confirmLabel ?? 'Confirm' }}
+  </button>
+</mat-dialog-actions>

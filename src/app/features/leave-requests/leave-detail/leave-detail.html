@@ -1,0 +1,99 @@
+@if (loading()) {
+  <div class="loading-container">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+} @else if (notFound()) {
+  <mat-card class="empty-state">
+    <mat-icon>search_off</mat-icon>
+    <h3>Leave Request Not Found</h3>
+    <p>The leave request you're looking for doesn't exist or has been removed.</p>
+    <button mat-raised-button color="primary" (click)="goBack()">Go Back</button>
+  </mat-card>
+} @else if (request(); as req) {
+  <div class="page-header">
+    <h1>Leave Request Details</h1>
+    <div class="header-actions">
+      @if (canCancel()) {
+        <button mat-raised-button color="warn" (click)="cancelRequest()">
+          <mat-icon>cancel</mat-icon> Cancel Request
+        </button>
+      }
+      <button mat-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon> Back
+      </button>
+    </div>
+  </div>
+
+  <mat-card class="detail-card">
+    <mat-card-content>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="label">Employee</span>
+          <span class="value">{{ employeeName() }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Leave Type</span>
+          <span class="value">{{ leaveTypeName() }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">From Date</span>
+          <span class="value">{{ req.fromDate }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">To Date</span>
+          <span class="value">{{ req.toDate }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Working Days</span>
+          <span class="value">{{ req.workingDays }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Status</span>
+          <span class="value">
+            <span class="status-chip" [ngClass]="req.status">
+              {{ req.status | titlecase }}
+            </span>
+          </span>
+        </div>
+        <div class="detail-item full-width">
+          <span class="label">Reason</span>
+          <span class="value">{{ req.reason }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Created At</span>
+          <span class="value">{{ req.createdAt | date: 'medium' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Last Updated</span>
+          <span class="value">{{ req.updatedAt | date: 'medium' }}</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (approvals().length > 0) {
+    <h2 class="section-title">Approval History</h2>
+    <mat-card>
+      <mat-card-content>
+        @for (approval of approvals(); track approval.id) {
+          <div class="approval-item">
+            <div class="approval-header">
+              <span class="approver-name">{{ getApproverName(approval.approverEmployeeId) }}</span>
+              <span class="status-chip" [ngClass]="approval.action">
+                {{ approval.action | titlecase }}
+              </span>
+              <span class="approval-date">{{ approval.actionDate | date: 'medium' }}</span>
+            </div>
+            @if (approval.comments) {
+              <div class="approval-comments">
+                <mat-icon>comment</mat-icon>
+                <span>{{ approval.comments }}</span>
+              </div>
+            }
+          </div>
+          <mat-divider></mat-divider>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+}
